@@ -1,6 +1,6 @@
 # ASTRAL Quality Roadmap
 
-Last reviewed: 2026-11-28
+Last reviewed: 2026-11-29
 
 ## Run notes (2026-11-28, runtime error follow-up)
 - Replaced direct localStorage reads/writes with guarded storage access to avoid storage permission/security exceptions breaking initialization or save operations.
@@ -10,7 +10,10 @@ Last reviewed: 2026-11-28
 - Boss HP HUD is refreshed only when shot damage changes the HP value, avoiding unnecessary per-frame DOM updates while keeping the health bar accurate.
 - P-key/Escape pause toggle ignores key-repeat to avoid accidental pause toggling while held.
 - Removed touchstart + synthesized-mousedown dual handling for hold controls: Pointer Events now fire one guarded activation per press, preventing duplicate bomb consumption on touch browsers. Existing keyboard controls are handled globally.
-- Build validation for the current commit is pending in Vercel. Local clone/build was attempted but could not run because this environment could not resolve github.com.
+- Latest Vercel production deployment (commit `12395cc`, reviewed 2026-11-29) is READY; actual build logs show `npm install`, TypeScript (`tsc --noEmit`), and Vite build completed. `npm audit` reported 0 vulnerabilities.
+- Vercel's latest logs no longer emit the `Unknown env config cache-dir` warning after the `09c0330` environment cleanup.
+- The `esbuild` install-script warning is resolved by the current package configuration allowing its install script (`allowScripts.esbuild: true`); latest logs no longer show that warning.
+- This run re-audited source but did not change gameplay code. No browser/device runner was available, so gameplay and touch behavior remain unverified.
 
 ## Verified source/build items
 - [x] Gesture instructions are reachable from title and pause screens (source audit).
@@ -20,7 +23,7 @@ Last reviewed: 2026-11-28
 - [x] Pointer movement respects drag movement setting (source audit; previously fixed).
 - [x] Pointer cancellation removes cancelled IDs from both pointer collections and clears tap suppression/movement when no pointer remains (source audit; 2026-11-27).
 - [x] Window blur and document hidden now call shared `resetInput()` to clear stale pointer IDs, tap history state flags, keyboard keys, directional input and slow mode (source audit; 2026-11-28).
-- [x] Production Vercel builds have previously passed TypeScript + Vite build (historical log; this run's latest build pending).
+- [x] Latest production deployment `12395cc` passed TypeScript + Vite build and deployed READY (Vercel log; 2026-11-29).
 
 ## Not verified without browser/device gameplay
 - [ ] Touch: primary drag movement, shield double-tap, secondary-finger double-tap weapon mode while moving, pointercancel recovery on iOS/Android.
