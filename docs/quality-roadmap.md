@@ -43,3 +43,15 @@ Last reviewed: 2026-11-29
 - A source audit is not runtime verification.
 - Typecheck/build success does not prove gameplay, touch gestures, browser rendering or balancing.
 - Do not mark release-ready until the critical hands-on tests above are completed or reliable automated coverage is available.
+
+
+## Run notes (2026-12-01, source-level gameplay audit)
+- Retrieved the current recursive Git tree and reviewed the live `src/game.js` gameplay loop plus `src/engine/collision.ts`, `GameClock.ts`, and `BulletPool.ts`.
+- The legacy live loop uses dynamically growing `enemyBullets` and `bullets` arrays. Boss phase 3 adds recurring radial/aimed bursts and a triple radial burst; no explicit enemy projectile ceiling is present in the live loop. This is a performance-risk candidate under extended play, but a safe cap/cleanup change needs focused testing because truncating active bullets can alter patterns and hit behavior. No gameplay code changed this run.
+- Confirmed the current production deployment is commit `8f370505106f42c4c9633d832d3110767c8c1173`, state READY. Actual build logs show the injected `cache-dir` warning and the `esbuild install-scripts` warning are absent; TypeScript and Vite build completed, `found 0 vulnerabilities`, and deployment completed.
+- Automated gameplay/browser tests remain absent. This run was source inspection and build-log verification only, not real device gameplay.
+
+## Updated next priorities (2026-12-01)
+1. Add repeatable test coverage for pure engine helpers (`circleHit`, `clamp`, `GameClock`, `BulletPool`) without pulling in browser gameplay dependencies.
+2. Investigate projectile lifetime/count limits in the live legacy loop; instrument or reproduce before introducing a conservative cap.
+3. Hands-on mobile test gesture behavior, stage transitions, and restart/home/pause routes.
