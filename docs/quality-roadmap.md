@@ -55,3 +55,17 @@ Last reviewed: 2026-11-29
 1. Add repeatable test coverage for pure engine helpers (`circleHit`, `clamp`, `GameClock`, `BulletPool`) without pulling in browser gameplay dependencies.
 2. Investigate projectile lifetime/count limits in the live legacy loop; instrument or reproduce before introducing a conservative cap.
 3. Hands-on mobile test gesture behavior, stage transitions, and restart/home/pause routes.
+
+
+## Run notes (2026-12-02, engine helper review)
+- Re-read the current main branch tree, roadmap, package scripts, live `src/game.js`, and the isolated engine helpers (`collision.ts`, `GameClock.ts`, `BulletPool.ts`). Main was at `313bee7` before this note.
+- `circleHit` uses squared distance and inclusive contact; `clamp` rejects inverted bounds. These are straightforward and currently have no automated tests.
+- `GameClock` caps frame delta at 50 ms and catch-up to 3 fixed steps; when saturated it discards excess accumulated time. This is an anti-spiral tradeoff, but gameplay time can slow during sustained stalls and needs a focused test.
+- `BulletPool` returns null at capacity, but the legacy live gameplay loop does not use it. Do not treat pool limits as a live-game projectile cap.
+- No gameplay source was changed this run: adding tests safely requires a runner compatible with the repo's current TypeScript setup, and there is no test runner or browser/device harness configured. Avoid introducing a dependency without validating runtime compatibility.
+- GitHub source audit only; no local install, typecheck, Vite build, browser test, or device test was run. Production deployment status not rechecked this run.
+
+## Updated next priorities (2026-12-02)
+1. Add a minimal repeatable test runner for engine helpers after confirming the supported Node runtime; cover collision boundaries, clamp bounds, clock catch-up/stop-start, and pool capacity/release behavior.
+2. Investigate live legacy projectile cleanup/count behavior and measure/reproduce before adding a cap or pooling.
+3. Hands-on mobile check gestures, stage transitions, restart/home/pause, responsiveness, FPS and audio.
