@@ -69,3 +69,17 @@ Last reviewed: 2026-11-29
 1. Add a minimal repeatable test runner for engine helpers after confirming the supported Node runtime; cover collision boundaries, clamp bounds, clock catch-up/stop-start, and pool capacity/release behavior.
 2. Investigate live legacy projectile cleanup/count behavior and measure/reproduce before adding a cap or pooling.
 3. Hands-on mobile check gestures, stage transitions, restart/home/pause, responsiveness, FPS and audio.
+
+## Run notes (2026-12-03, BulletPool ownership guard)
+- Latest main was `2c191eb` before this run; recent history contained only prior roadmap/audit commits.
+- Found a concrete accounting flaw in `src/engine/BulletPool.ts`: `release()` accepted any active `Bullet` object, including one not created by this pool. Releasing a foreign active bullet could decrement this pool's active count without releasing one of its own entries, making `count` inconsistent with the actual active pool objects.
+- Added a `WeakSet` of pool-owned bullet objects. `release()` now ignores foreign objects and already-released objects; valid pool releases decrement the count exactly once. Membership checks remain O(1).
+- Source commit: `13883db24b13f5767d81194a5c600616610ed34a`.
+- Validation this run: source and change reviewed through GitHub. No local dependency install, TypeScript check, unit test, Vite build, browser session, or device session was available, so runtime correctness and production deployment are not claimed.
+- Scope note: `BulletPool` remains unused by the legacy live `src/game.js` projectile arrays. This fix protects the helper's accounting but does not cap or pool live gameplay bullets.
+
+## Updated next priorities (2026-12-03)
+1. Establish a test strategy compatible with the repository's Node runtime, then cover `BulletPool` ownership, capacity, double release and clear/reuse.
+2. Add deterministic tests for `circleHit`, `clamp` and `GameClock` pause/start/catch-up semantics.
+3. Investigate live legacy projectile lifetime/count behavior separately; do not imply the helper fix changes gameplay performance.
+4. Hands-on mobile validation remains required for gestures, stage flow, responsiveness, FPS and audio.
