@@ -83,3 +83,18 @@ Last reviewed: 2026-11-29
 2. Add deterministic tests for `circleHit`, `clamp` and `GameClock` pause/start/catch-up semantics.
 3. Investigate live legacy projectile lifetime/count behavior separately; do not imply the helper fix changes gameplay performance.
 4. Hands-on mobile validation remains required for gestures, stage flow, responsiveness, FPS and audio.
+
+
+## Run notes (2026-12-04, live gameplay/input audit)
+- Inspected latest main `a996ade`, recent commit diff, `package.json`, `tsconfig.json`, full `src/game.js`, and `src/engine/BulletPool.ts`.
+- Confirmed the previous BulletPool ownership guard is present on main, but this helper is not connected to the live gameplay projectile arrays in `src/game.js`.
+- Live loop review: player shots are removed when marked dead or when y <= -30; enemy bullets are marked dead beyond a 40px margin on all sides and then filtered each update; particles are capped at 220 by `burst()`. These are existing cleanup protections, not measured performance guarantees.
+- Input source review: canvas uses Pointer Events and `touchAction='none'`; pointer capture is attempted; `pointercancel` resets shared input; blur/hidden clears state. Multi-touch gesture timing is implemented but remains unverified in an actual iOS/Android browser.
+- A concrete limitation remains: no test script or test dependency in package.json. tsconfig uses strict ES2022/ESNext Bundler resolution and noEmit; adding a TS test runner without checking Node/Vercel runtime could introduce compatibility risk. No dependency or gameplay code changed this run.
+- Validation: GitHub source inspection only. No local install, unit tests, typecheck, Vite build, Vercel deployment-log retrieval, browser test, or device test performed. Do not claim any of those.
+
+## Updated next priorities (2026-12-04)
+1. Determine the supported Node runtime and use a zero/new-dependency test approach if possible; otherwise add a carefully scoped test tool only after compatibility is verified.
+2. Cover `BulletPool` ownership/capacity/double-release/clear-reuse, `circleHit` boundaries, `clamp` bounds, and `GameClock` catch-up/start-stop.
+3. Continue live gameplay source audit for progression/economy invariants; do not cap projectile arrays without reproduction and pattern/balance validation.
+4. Hands-on mobile test multi-touch gestures, stage transitions, pause/restart/home, viewport behavior, FPS and audio.
