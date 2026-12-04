@@ -98,3 +98,18 @@ Last reviewed: 2026-11-29
 2. Cover `BulletPool` ownership/capacity/double-release/clear-reuse, `circleHit` boundaries, `clamp` bounds, and `GameClock` catch-up/start-stop.
 3. Continue live gameplay source audit for progression/economy invariants; do not cap projectile arrays without reproduction and pattern/balance validation.
 4. Hands-on mobile test multi-touch gestures, stage transitions, pause/restart/home, viewport behavior, FPS and audio.
+
+
+## Run notes (2026-12-05, repeatable engine tests)
+- Latest main at start of run was `96c030c`; reviewed recent commit history, package scripts, strict TypeScript configuration, `collision.ts`, `GameClock.ts`, `BulletPool.ts`, and live `src/game.js`.
+- Added `tests/engine.test.mjs`, using Node's built-in `node:test` and the repository's existing TypeScript dev dependency to transpile/import the real engine helper source at test time. No new dependency or duplicated helper implementation.
+- Tests cover circle collision tangency/separation/zero radius; clamp lower/upper/in-range and inverted bounds; BulletPool capacity, foreign release, double release, clear and reuse; GameClock fixed-step tick, stop behavior and three-step catch-up limit.
+- Added `npm test` and made `npm run build` execute typecheck, tests, then Vite production build. This makes helper regression tests part of the deployment build gate.
+- Commits: `c887b95` (test suite), `bf7a117` (package scripts). This run used GitHub file writes; no local npm install, test execution, typecheck or Vite build was available. Do not claim tests passed until CI/Vercel logs confirm.
+- Risk to monitor: dynamic import from transpiled data URLs must work in the configured Node runtime; it only uses built-in APIs and existing TypeScript. First CI/build is the compatibility check. If it fails, revert or adjust narrowly.
+- Live gameplay, mobile gestures, full stage progression, shop economy, FPS and audio remain hands-on/browser validation items. BulletPool remains disconnected from live projectile arrays.
+
+## Updated next priorities (2026-12-05)
+1. Verify CI/Vercel build for `bf7a117` includes and passes the new Node test suite; fix any runtime compatibility issue based on actual logs.
+2. Extend automated coverage only after this baseline is green; next investigate progression/economy pure logic for safe extraction.
+3. Hands-on mobile test multi-touch, stage transitions, pause/restart/home, responsiveness, FPS and audio.
