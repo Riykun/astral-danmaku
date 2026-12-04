@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import ts from 'typescript';
+
+async function loadTs(path) {
+  const source = await readFile(new URL(path, import.meta.url), 'utf8');
+  const output = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 }
+  }).outputText;
+  return import(`data:text/javascript;base64,${Buffer.from(output).toString('base64')}`);
+}
+
+const collision = await loadTs('../src/engine/collision.ts');
+const poolModule = await loadTs('../src/engine/BulletPool.ts');
+const clockModule = await loadTs('../src/engine/GameClock.ts');
+
+test('circleHit includes tangency and rejects separated circles', () => {
+  assert.equal(collision.circleHit({x:0,y:0}, 2, {x:3,y:0}, 1), true);
+  assert.equal(collision.circleHit({x:0,y:0}, 2, {x:3.01,y:0}, 1), false);
+  assert.equal(collision.circleHit({x:0,y:0}, 0, {x:0,y:0}, 0), true);
+});
+
+test('clamp bounds values and rejects inverted bounds', () => {
+  assert.equal(collision.clamp(-4, 0, 10), 0);
+  assert.equal(collision.clamp(12, 0, 10), 10);
+  assert.equal(collision.clamp(4, 0, 10), 4);
+  assert.throws(() => collision.clamp(4, 10, 0), RangeError);
+});
+
+test('BulletPool enforces capacity and ignores foreign or duplicate release', () => {
+  const pool = new poolModule.BulletPool(1);
+  const bullet = pool.spawn(1, 2, 3, 4);
+  assert.ok(bullet);
+  assert.equal(pool.count, 1);
+  assert.equal(pool.spawn(0, 0, 0, 0), null);
+  pool.release({x:0,y:0,vx:0,vy:0,radius:1,color:0,active:true});
+  assert.equal(pool.count, 1);
+  pool.release(bullet);
+  pool.release(bullet);
+  assert.equal(pool.count, 0);
+  assert.ok(pool.spawn(5, 6, 7, 8));
+  assert.equal(pool.count, 1);
+});
+
+test('BulletPool clear resets active objects and allows reuse', () => {
+  const pool = new poolModule.BulletPool(2);
+  const a = pool.spawn(0, 0, 0, 0);
+  const b = pool.spawn(1, 1, 1, 1);
+  assert.ok(a && b);
+  pool.clear();
+  assert.equal(pool.count, 0);
+  assert.equal(a.active, false);
+  assert.equal(b.active, false);
+  assert.ok(pool.spawn(2, 2, 2, 2));
+  assert.equal(pool.count, 1);
+});
+
+test('GameClock ticks fixed steps, stops, and limits catch-up work', () => {
+  const clock = new clockModule.GameClock();
+  let updates = 0;
+  clock.addSystem(() => updates++);
+  clock.start(0);
+  clock.tick(17);
+  assert.equal(updates, 1);
+  assert.ok(clock.elapsedSeconds > 0);
+  clock.stop();
+  clock.tick(1000);
+  assert.equal(updates, 1);
+  clock.start(1000);
+  clock.tick(1100);
+  assert.equal(updates, 4, 'one tick is limited to three catch-up steps');
+});
