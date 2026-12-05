@@ -71,3 +71,18 @@ test('GameClock ticks fixed steps, stops, and limits catch-up work', () => {
   clock.tick(1100);
   assert.equal(updates, 4, 'one tick is limited to three catch-up steps');
 });
+
+
+test('GameClock safely ignores backward timestamps and unregisters systems', () => {
+  const clock = new clockModule.GameClock();
+  let updates = 0;
+  const remove = clock.addSystem(() => updates++);
+  clock.start(100);
+  clock.tick(90);
+  assert.equal(updates, 0, 'negative time deltas must not advance the simulation');
+  clock.tick(117);
+  assert.equal(updates, 1);
+  remove();
+  clock.tick(134);
+  assert.equal(updates, 1, 'removed systems must not run on later steps');
+});
