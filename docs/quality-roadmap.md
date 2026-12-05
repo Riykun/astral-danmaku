@@ -113,3 +113,19 @@ Last reviewed: 2026-11-29
 1. Verify CI/Vercel build for `bf7a117` includes and passes the new Node test suite; fix any runtime compatibility issue based on actual logs.
 2. Extend automated coverage only after this baseline is green; next investigate progression/economy pure logic for safe extraction.
 3. Hands-on mobile test multi-touch, stage transitions, pause/restart/home, responsiveness, FPS and audio.
+
+
+## Run notes (2026-12-06, build-gate verification and clock edge test)
+- Latest main at start of run was `4f36d3f`. Retrieved recent commit history, package scripts, test source, engine helpers, live `src/game.js`, and the current quality roadmap.
+- Retrieved the actual Vercel production deployment for `4f36d3f`: READY. Build logs confirm `npm run typecheck`, `npm test` with 5 tests passed / 0 failed, and Vite production build all completed. npm reported 0 vulnerabilities; the previous cache-dir and esbuild install-script warnings were absent in this log.
+- Added one focused regression test to `tests/engine.test.mjs`: GameClock ignores a backward timestamp (negative delta) and a removed system is not called on subsequent ticks. This is based directly on the current `Math.max(0, ...)` delta guard and returned unregister callback.
+- New commit: `5ec6fa9bdc7382330a083a08c29f9aa8765db6b2`. The new sixth test has not yet run in CI/Vercel; do not claim it passes until a fresh build log confirms.
+- No gameplay logic changed. The existing suite verifies engine helpers only, not live legacy game arrays, stage progression, shop/gacha, touch gestures, or rendering.
+- No browser or device gameplay session was available. Hands-on validation remains required for gestures, all six stages, pause/restart/home paths, viewport behavior, FPS, and audio.
+
+## Updated next priorities (2026-12-06)
+1. Verify the latest commit's Vercel build executes all 6 engine tests and typecheck/Vite successfully; address failures from logs only.
+2. Add deterministic tests for more engine edge cases if the baseline remains green, especially clock system removal/start-stop and pool reuse invariants.
+3. Safely extract/test pure progression and reward calculations only if it does not alter live behavior.
+4. Investigate live projectile limits and performance without imposing an unmeasured cap or changing pattern balance.
+5. Hands-on mobile validation of multi-touch, stage transitions, pause/restart/home, responsive layout, FPS and audio.
