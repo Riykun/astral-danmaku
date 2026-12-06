@@ -129,3 +129,17 @@ Last reviewed: 2026-11-29
 3. Safely extract/test pure progression and reward calculations only if it does not alter live behavior.
 4. Investigate live projectile limits and performance without imposing an unmeasured cap or changing pattern balance.
 5. Hands-on mobile validation of multi-touch, stage transitions, pause/restart/home, responsive layout, FPS and audio.
+
+
+## Run notes (2026-12-07, six-test build-gate confirmation)
+- Rechecked GitHub main branch head: `a2d9aad8088ab19f001dd8c7ab28948064777df2` (message: Record Vercel test gate result and clock edge regression). No newer commit was present at audit start.
+- Retrieved the actual Vercel production deployment for this exact SHA: deployment `dpl_9bD9BcAXfP3tuHe8esc4xpZbJeFC`, state READY, production target.
+- Read the deployment build events. They confirm TypeScript `tsc --noEmit`, `node --test`, all 6 tests passed / 0 failed, Vite build completed, and deployment completed. npm install audited 27 packages and found 0 vulnerabilities. The `cache-dir` and esbuild install-script warnings were absent in this log.
+- This confirms the sixth GameClock regression test added on 2026-12-06 is compatible with Vercel's build runtime and the combined typecheck/test/Vite build gate is green.
+- No gameplay code changed in this run. No browser/device gameplay runner was available; this is build and engine-helper test verification only, not proof of touch gestures, stage progression, rendering, economy, FPS, or audio.
+
+## Updated next priorities (2026-12-07)
+1. Expand deterministic coverage to progression/reward/shop calculations only after identifying a clean pure-function seam; avoid behavior-changing extraction without characterization tests.
+2. Inspect the live legacy gameplay loop for specific state-reset or progression bugs that can be safely reproduced from source; fix only with focused tests where possible.
+3. Investigate enemy projectile cleanup/performance under extended play; measure or reproduce before introducing caps/pooling that could change bullet patterns or difficulty.
+4. Hands-on mobile validation remains required for multi-touch gestures, all six stages and boss phases, pause/restart/home, responsive layout, FPS and audio.
