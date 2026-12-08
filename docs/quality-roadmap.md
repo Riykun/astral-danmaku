@@ -143,3 +143,19 @@ Last reviewed: 2026-11-29
 2. Inspect the live legacy gameplay loop for specific state-reset or progression bugs that can be safely reproduced from source; fix only with focused tests where possible.
 3. Investigate enemy projectile cleanup/performance under extended play; measure or reproduce before introducing caps/pooling that could change bullet patterns or difficulty.
 4. Hands-on mobile validation remains required for multi-touch gestures, all six stages and boss phases, pause/restart/home, responsive layout, FPS and audio.
+
+
+## Run notes (2026-12-08, live progression and economy audit)
+- Rechecked recent main history: latest head remains `0c2d74282dfac29e564e11c4a6818b6d9eeecba9`; no newer commits were found.
+- Confirmed the six engine helper tests and build gate are already documented as passing on the exact production deployment for `a2d9aad`. This does not validate later documentation-only commit deployment or live gameplay.
+- Read the current `src/game.js` flow for start, stage intermission, next stage, finish rewards, shop and gacha. Six-stage progression and three boss phases are source-present, but not runtime-playtested.
+- Found a concrete product/economy gap: gacha deducts 30 crystals and displays one of four reward names, but there is no inventory/unlock state or gameplay effect tied to the result. It currently behaves as a paid text-only draw. Did not change it because inventing reward mechanics could affect balance and save compatibility; this needs a defined reward contract plus tests before implementation.
+- Shop purchases increment temporary run boosts; the gacha result does not. Persistent crystal storage is guarded against storage exceptions, but actual purchase/retry/reward accounting remains untested in browser gameplay.
+- No gameplay code changed this run. No local build, browser automation, or device test was available. No new Vercel deployment was triggered.
+
+## Updated next priorities (2026-12-08)
+1. Define and implement a minimal gacha reward/inventory contract with deterministic reward selection and save compatibility tests; avoid merely displaying a reward that has no effect.
+2. Extract pure progression/reward/shop calculations only where characterization tests can preserve current behavior.
+3. Verify stage-clear, retry, game-over and crystal accounting in browser automation if available.
+4. Investigate projectile count/performance by measurement before changing patterns or adding a cap.
+5. Hands-on mobile validation remains required for multi-touch, all six stages/boss phases, pause/restart/home, viewport behavior, FPS and audio.
