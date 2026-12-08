@@ -159,3 +159,11 @@ Last reviewed: 2026-11-29
 3. Verify stage-clear, retry, game-over and crystal accounting in browser automation if available.
 4. Investigate projectile count/performance by measurement before changing patterns or adding a cap.
 5. Hands-on mobile validation remains required for multi-touch, all six stages/boss phases, pause/restart/home, viewport behavior, FPS and audio.
+
+
+## Run notes (2026-12-09, shop boost persistence)
+- Latest main before this run was `025e4c3`; recent history and production deployment list inspected.
+- Source audit found shop purchases (`lifeBoost`, `bombBoost`, `powerBoost`) were held only in memory, while crystal currency was persisted. A page reload after buying could lose the paid boost; this was a concrete source-level persistence defect.
+- Updated `src/game.js` to load/save the three pending next-run boosts in guarded storage, clamp loaded values to 0..99, and save again immediately after consuming them at game start. This avoids losing a purchase on reload and avoids replaying consumed boosts after a later reload.
+- Static patch only this run: no local Node test, typecheck, Vite build, browser play, or device play performed. Verify latest Vercel deployment logs before claiming the new code passed CI/build.
+- Next: add focused tests for persisted/consumed boost semantics if the shop logic can be extracted without risky game.js refactor; inspect other economy/retry edge cases and verify deployment.
