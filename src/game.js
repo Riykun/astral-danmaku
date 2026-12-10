@@ -4,7 +4,8 @@ const $=id=>document.getElementById(id), canvas=$('game'), ctx=canvas.getContext
 const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const W=480,H=820, panels=['settingsPanel','mainPanel','selectPanel','shopPanel','gachaPanel','gesturePanel'];
 let scale=1, mode='title', paused=false, selectedStage=1, stage=1, difficulty=1;
-let score=0,lives=3,bombs=2,phase=0,bossHp=1,attackBoost=0,lifeBoost=Math.max(0,Math.min(99,Number(storage.get('astral_life_boost')||0)||0)),bombBoost=Math.max(0,Math.min(99,Number(storage.get('astral_bomb_boost')||0)||0)),powerBoost=Math.max(0,Math.min(99,Number(storage.get('astral_power_boost')||0)||0)),crystal=Math.max(0,Number(storage.get('astral_crystal')||0)||0);
+const storedInt=(key,max=Number.MAX_SAFE_INTEGER)=>{const n=Number(storage.get(key));return Number.isFinite(n)?Math.max(0,Math.min(max,Math.floor(n))):0};
+let score=0,lives=3,bombs=2,phase=0,bossHp=1,attackBoost=0,lifeBoost=storedInt('astral_life_boost',99),bombBoost=storedInt('astral_bomb_boost',99),powerBoost=storedInt('astral_power_boost',99),crystal=storedInt('astral_crystal');
 let soundOn=storage.get('astral_sound')!=='off',padEnabled=storage.get('astral_pad')!=='off',dragOn=storage.get('astral_drag')!=='off';
 let keys={},touchMove={x:0,y:0},moveDirections={up:false,down:false,left:false,right:false},slow=false,pointerActive=false;
 let activePointers=new Map(),tapHistory={single:0,double:0},weaponMode=0,shieldTime=0,shieldCooldown=0,twoFingerGesture=false,primaryPointer=null,suppressSingleTap=false;let secondaryPointers=new Set();
