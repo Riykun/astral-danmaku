@@ -167,3 +167,18 @@ Last reviewed: 2026-11-29
 - Updated `src/game.js` to load/save the three pending next-run boosts in guarded storage, clamp loaded values to 0..99, and save again immediately after consuming them at game start. This avoids losing a purchase on reload and avoids replaying consumed boosts after a later reload.
 - Static patch only this run: no local Node test, typecheck, Vite build, browser play, or device play performed. Verify latest Vercel deployment logs before claiming the new code passed CI/build.
 - Next: add focused tests for persisted/consumed boost semantics if the shop logic can be extracted without risky game.js refactor; inspect other economy/retry edge cases and verify deployment.
+
+
+## Run notes (2026-12-10, persisted economy input hardening)
+- Rechecked main and recent commits: latest before this change was `4ba9861ffc75e51b9436e1dde83e121f66dd606d`. Vercel production deployment for this exact SHA is READY (deployment `dpl_CQRLqTbnTkPRHok2SanRTdGT4BFQ`). The previous shop boost persistence change is present in deployed source, but no browser reload/purchase test was run.
+- Audited the initial save-data parsing in `src/game.js`. The three boost values were clamped to 0..99 but not floored or checked for finiteness; crystal parsing used `Math.max(0, Number(...) || 0)`, which accepts `Infinity` and unsafe/decimal values. Malformed or manually edited localStorage could therefore create infinite/unsafe currency and fractional boosts.
+- Added a small `storedInt(key,max)` parser that rejects non-finite values, floors fractional inputs, and clamps boosts to 99 and crystal to `Number.MAX_SAFE_INTEGER`. This is limited to load-time validation and leaves normal gameplay reward/pricing unchanged.
+- Commit: `2a88475969316fef16d8a018c2275e4aeb711856`. GitHub source edit confirmed. No local test/typecheck/Vite run, and this commit's Vercel build/deployment has not yet been checked. No browser/device gameplay test.
+- No new dependencies. The existing six engine tests do not cover game.js localStorage parsing; add focused tests if this parser can be extracted cleanly without an unsafe game rewrite.
+
+## Updated next priorities (2026-12-10)
+1. Verify Vercel build for `2a88475` runs typecheck, all six Node tests, and Vite successfully; inspect actual logs and warnings.
+2. Add focused characterization tests for persisted boost/currency parsing and purchase-consume-save semantics, preferably via a small pure helper with no DOM dependency.
+3. Investigate gacha's crystal deduction + text-only reward and decide/implement a minimal inventory/effect contract only with explicit balance/save semantics and tests.
+4. Audit game-over/retry/finish crystal award paths for repeatable reward exploits; characterize before changing.
+5. Hands-on mobile validation remains required for multi-touch gestures, all six stages and boss phases, pause/restart/home, viewport behavior, FPS, and audio.
