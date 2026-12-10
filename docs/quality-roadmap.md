@@ -182,3 +182,18 @@ Last reviewed: 2026-11-29
 3. Investigate gacha's crystal deduction + text-only reward and decide/implement a minimal inventory/effect contract only with explicit balance/save semantics and tests.
 4. Audit game-over/retry/finish crystal award paths for repeatable reward exploits; characterize before changing.
 5. Hands-on mobile validation remains required for multi-touch gestures, all six stages and boss phases, pause/restart/home, viewport behavior, FPS, and audio.
+
+
+## Run notes (2026-12-11, bomb-triggered boss defeat transition)
+- Rechecked current main and recent production deployment records. Latest prior code commit `2a88475` and roadmap commit `5e77726` both have READY production deployments; the former contains persisted integer sanitization and shop boost persistence. The previously verified 6-test/typecheck/Vite gate was for `a2d9aad`, not these later game-code changes.
+- Audited live `src/game.js` damage paths. Boss phase/stage/end transitions were only evaluated after player projectile collisions. `useBomb()` could reduce boss HP to zero, clear bullets and update the HUD, but did not itself invoke the defeat transition. A bomb could therefore leave a defeated boss/phase pending until another player shot collided.
+- Added `resolveBossDefeat()` to centralize the existing phase/stage/final-win transition and invoke it after both ordinary projectile damage and bomb damage. Existing phase HP values, stage rewards, bomb refill, UI labels and gameplay balance were preserved.
+- Commit: `75a25bd0436cd03e3b026a52bf1c3958871b4f55`. Source edit confirmed on main. No local test/typecheck/Vite build or browser/device play was available during this run; the new commit's Vercel build and production alias still need confirmation. This is a source-level bug fix, not a runtime-verified gameplay result.
+- Remaining hands-on items: confirm bomb lethal hits immediately change phase/stage/end screen; test multi-touch gestures, all six stages, pause/restart/home, responsive layout, FPS and audio. Economy persistence and gacha reward behavior also need gameplay tests/specification.
+
+## Updated next priorities (2026-12-11)
+1. Verify Vercel build for `75a25bd` runs typecheck, six engine tests and Vite; inspect actual log and production alias before claiming deployment.
+2. Add a small testable seam or browser regression test for boss defeat transitions from both normal shots and bombs; preserve phase/stage reward semantics.
+3. Add focused tests for persisted boost/currency parsing and purchase-consume-save flow.
+4. Define a minimal gacha inventory/effect contract before implementing rewards; currently draw is crystal deduction plus text only.
+5. Hands-on mobile validation remains required for multi-touch, six-stage progression, pause/restart/home, viewport, FPS and audio.
