@@ -197,3 +197,18 @@ Last reviewed: 2026-11-29
 3. Add focused tests for persisted boost/currency parsing and purchase-consume-save flow.
 4. Define a minimal gacha inventory/effect contract before implementing rewards; currently draw is crystal deduction plus text only.
 5. Hands-on mobile validation remains required for multi-touch, six-stage progression, pause/restart/home, viewport, FPS and audio.
+
+## Run notes (2026-12-12, boss-defeat regression guard and production verification)
+- Inspected current GitHub main, live src/game.js, tests/engine.test.mjs, package.json, recent Vercel production deployments, and the production hostname.
+- Current main before this run was a4b3179a7204ef45942accafdb43a92aa3c65988. Vercel reports that exact commit as READY/production and its deployment aliases include astral-danmaku.vercel.app. The shared boss-defeat resolver change from 75a25bd is therefore present in the latest production deployment source. This verifies deployment state, not actual browser gameplay behavior.
+- Added a source-level regression guard in tests/engine.test.mjs to ensure the live useBomb() and ordinary projectile-hit code both invoke resolveBossDefeat() after damage. It guards against the previously identified branch omission without restructuring the legacy IIFE game loop or adding dependencies.
+- Test change commit: 06bcbf36cdb41c663e3dd0c94da82418f70253e2. No local test/typecheck/Vite run was available; the new seventh test has not yet been confirmed by CI/Vercel. No browser/device play.
+- This is a source-structure regression test, not a behavioral simulation: it cannot prove phase, stage-clear, reward, or end-screen effects at runtime. Follow up with a testable pure progression seam or browser gameplay test.
+- Existing unresolved product gap: gacha spends 30 crystals and prints one of four names, but no inventory or reward effect is persisted. Do not invent balance-affecting effects without a defined contract.
+
+## Updated next priorities (2026-12-12)
+1. Verify Vercel build for 06bcbf3 executes typecheck, all prior engine tests plus the new boss-defeat source guard, and Vite successfully.
+2. Convert boss phase/stage transition behavior into a small deterministic test seam only if it can preserve current behavior and reward semantics.
+3. Add behavioral coverage for persisted boost/crystal parsing and shop purchase-consume-save flow; current source hardening is not runtime-tested in a browser.
+4. Define a backward-compatible gacha inventory/reward contract before implementing gameplay effects.
+5. Hands-on mobile validation remains required for multi-touch gestures, six stages/boss phases, pause/restart/home, viewport, FPS and audio.
