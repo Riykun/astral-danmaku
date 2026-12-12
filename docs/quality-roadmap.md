@@ -212,3 +212,19 @@ Last reviewed: 2026-11-29
 3. Add behavioral coverage for persisted boost/crystal parsing and shop purchase-consume-save flow; current source hardening is not runtime-tested in a browser.
 4. Define a backward-compatible gacha inventory/reward contract before implementing gameplay effects.
 5. Hands-on mobile validation remains required for multi-touch gestures, six stages/boss phases, pause/restart/home, viewport, FPS and audio.
+
+
+## Run notes (2026-12-13, boss progression branch regression guard)
+- Inspected current main and recent commits through GitHub; main was at `8f571cb` before this run. Reviewed live `src/game.js`, `tests/engine.test.mjs`, `package.json`, and current production deployment metadata/logs.
+- Vercel's current production deployment for commit `8f571cb` is READY and aliases include `astral-danmaku.vercel.app`. Actual build events show npm install (27 packages, 0 vulnerabilities), TypeScript typecheck, test run, Vite build, and successful deployment. The new test added in this run is not part of that already-built deployment.
+- Audited the shared `resolveBossDefeat()` code and existing source-level test. Added a second source guard that checks the resolver's positive-HP early return, two phase HP resets, non-final stage intermission/reset, capped bomb refill, and final-stage finish branch.
+- Test commit: `fab931fba036ce66bd9d110dd42303c271bf8e4e`. This is structural/source regression coverage, not simulation of actual DOM/gameplay or proof that transitions render correctly.
+- No local test/typecheck/Vite build or browser/device session was available. Vercel deployment for `fab931f` and its test result are pending.
+- Production deployment status and alias were checked using the Vercel connector; no production code changes were made this run.
+
+## Updated next priorities (2026-12-13)
+1. Verify Vercel build for `fab931f` executes all eight tests, TypeScript and Vite; inspect actual events and confirm production alias.
+2. Create a deterministic progression seam or browser harness for boss phase/stage transitions if it can be done without broad IIFE refactoring.
+3. Test persisted crystal/boost sanitization and shop purchase-consume-save semantics behaviorally, not only by source inspection.
+4. Define a backward-compatible gacha inventory/reward contract before adding reward effects.
+5. Hands-on device validation remains required for touch gestures, all six stages and boss phases, pause/restart/home, viewport, FPS and audio.
