@@ -99,3 +99,20 @@ test('live game checks boss defeat after both shot and bomb damage', async () =>
   assert.match(update, /bossHp-=\.013[\s\S]*?resolveBossDefeat\(\)/,
     'ordinary shot damage must also run the shared defeat resolver');
 });
+
+
+test('boss defeat resolver preserves phase, stage-clear, and final-clear branches', async () => {
+  const game = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
+  const resolver = game.match(/function resolveBossDefeat\(\)\{([\s\S]*?)\nfunction pauseGame\(/)?.[1];
+  assert.ok(resolver, 'shared boss defeat resolver must be present');
+  assert.match(resolver, /if\(bossHp>0\)return false/,
+    'positive HP must not advance progression');
+  assert.match(resolver, /if\(phase<2\)\{phase\+\+;patternTimer=0;bossHp=phase===1\?\.66:\.33/,
+    'the first two defeats must advance phase and restore the intended phase HP');
+  assert.match(resolver, /else if\(stage<6\)\{mode='intermission';stage\+\+;phase=0;bossHp=1/,
+    'non-final stage defeat must enter intermission and initialize the next stage');
+  assert.match(resolver, /bombs=Math\.min\(3,bombs\+1\)/,
+    'stage clear must retain the capped bomb refill');
+  assert.match(resolver, /else\{finish\(true\);return true\}/,
+    'the final stage must finish the run instead of entering another stage');
+});
