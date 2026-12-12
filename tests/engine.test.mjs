@@ -86,3 +86,16 @@ test('GameClock safely ignores backward timestamps and unregisters systems', () 
   clock.tick(134);
   assert.equal(updates, 1, 'removed systems must not run on later steps');
 });
+
+
+test('live game checks boss defeat after both shot and bomb damage', async () => {
+  const game = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
+  const bomb = game.match(/function useBomb\(\)\{([\s\S]*?)\nfunction update\(/)?.[1];
+  const update = game.match(/function update\(dt\)\{([\s\S]*?)\nfunction drawBoss\(/)?.[1];
+  assert.ok(bomb, 'useBomb implementation must be present');
+  assert.ok(update, 'update implementation must be present');
+  assert.match(bomb, /bossHp=Math\.max\(0,bossHp-\.22\)[\s\S]*?resolveBossDefeat\(\)/,
+    'bomb damage must immediately run the shared defeat resolver');
+  assert.match(update, /bossHp-=\.013[\s\S]*?resolveBossDefeat\(\)/,
+    'ordinary shot damage must also run the shared defeat resolver');
+});
