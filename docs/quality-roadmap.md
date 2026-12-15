@@ -228,3 +228,19 @@ Last reviewed: 2026-11-29
 3. Test persisted crystal/boost sanitization and shop purchase-consume-save semantics behaviorally, not only by source inspection.
 4. Define a backward-compatible gacha inventory/reward contract before adding reward effects.
 5. Hands-on device validation remains required for touch gestures, all six stages and boss phases, pause/restart/home, viewport, FPS and audio.
+
+
+## Run notes (2026-12-15, latest production and test-gate verification)
+- Inspected current GitHub main history, `docs/quality-roadmap.md`, `tests/engine.test.mjs`, `package.json`, and live `src/game.js`. Latest main remains `4877cdeaf6e6bcc74f3342059f6f59824dc9a717` (2026-12-12); no newer commit was found.
+- Vercel deployment `dpl_CJXVRGPB8Row6fxosfkQJyi22Ltu` is READY for production and metadata points to main commit `4877cde`; its record identifies `astral-danmaku.vercel.app` as the production alias.
+- Retrieved actual deployment events: npm install audited 27 packages and reported 0 vulnerabilities; `tsc --noEmit` ran; `node --test` reports 8 tests, 8 pass, 0 fail; Vite 6.4.6 transformed 4 modules and built; deployment reached READY. The cache-dir and esbuild install-script warnings were absent from these logs.
+- Source review confirms the game is still a legacy DOM/canvas IIFE, so progression tests in `tests/engine.test.mjs` are source-regex guards rather than executable gameplay simulations. The six engine tests exercise imported helper modules; the two boss tests assert source patterns only.
+- Reconfirmed gacha still spends 30 crystals and prints one of four names without persisted inventory or gameplay effect. Avoid inventing balance-affecting mechanics; this remains a product design/implementation gap.
+- No code edit or new commit this run: production is already current and READY, and a safe behavioral test seam requires a deliberate small extraction/characterization step rather than more regex assertions. No local install/build or browser/device gameplay was performed; actual Vercel logs are the build/test evidence for this SHA.
+
+## Updated next priorities (2026-12-15)
+1. Create a small pure, testable economy helper for stored integer parsing and purchase/consume semantics; characterize existing behavior first and test malformed values, save failures, purchase deductions and one-time boost consumption.
+2. Replace/augment source-regex boss progression guards with behavioral tests against a pure transition function while preserving exact current phase/stage/reward semantics.
+3. Define backward-compatible gacha inventory and reward semantics before implementing actual effects; current draw is paid text-only.
+4. Inspect game-over/retry/finish crystal awards for repeated farming edge cases and test before changing.
+5. Hands-on mobile validation remains required for multi-touch gestures, all six stages and boss phases, pause/restart/home, responsive layout, FPS and audio.
