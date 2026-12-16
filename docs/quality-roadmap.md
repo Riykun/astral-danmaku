@@ -244,3 +244,19 @@ Last reviewed: 2026-11-29
 3. Define backward-compatible gacha inventory and reward semantics before implementing actual effects; current draw is paid text-only.
 4. Inspect game-over/retry/finish crystal awards for repeated farming edge cases and test before changing.
 5. Hands-on mobile validation remains required for multi-touch gestures, all six stages and boss phases, pause/restart/home, responsive layout, FPS and audio.
+
+## Run notes (2026-12-16, aimed boss projectile crash fix)
+- Inspected the current main source, engine tests, package scripts, roadmap, and latest production deployment. The latest production deployment before this fix was READY at commit `b02c466` (2026-12-15).
+- Found a critical live gameplay typo in `src/game.js`: `aimed()` appended aimed projectiles to `enemy_bullets`, but the actual live array is named `enemyBullets`. The first aimed attack pattern would therefore throw a ReferenceError when it attempted to spawn bullets, interrupting the gameplay update loop.
+- Fixed the destination to `enemyBullets` in commit `348cdcf6672828cc7edaa3e67f5947350928f944`.
+- Added a behavioral regression test in `tests/engine.test.mjs` that extracts and executes the actual `aimed()` function with controlled state, verifies the expected projectile count and finite velocity values, and checks that the spread fans out. Test commit: `672d55abeb8753c82ce3336539ed000056041a56`.
+- This is a real function-level test rather than a regex-only assertion, but it has not yet run in a local environment or a Vercel build. The new production deployment/build gate must confirm it passes before claiming validated.
+- No browser/device gameplay session was available. iPad/Android touch gestures, complete stage progression, rendering, audio, FPS and difficulty balance remain unverified.
+- Gacha remains a paid text-only draw without persisted inventory/effects; do not invent reward effects without a backward-compatible design.
+
+## Updated next priorities (2026-12-16)
+1. Verify the production build for `672d55a`: TypeScript, all 9 Node tests, Vite build, and final production alias.
+2. Audit other live pattern helpers for misspelled state references and runtime-only exceptions; add function-level tests for critical projectile generators.
+3. Add behavioral tests for economy persistence/purchase/consume semantics and boss progression if safe seams can be extracted.
+4. Review game-over/retry/finish reward farming and save failure behavior.
+5. Hands-on device testing remains required for multi-touch, all six stages and boss phases, pause/restart/home, responsive layout, FPS and audio.
