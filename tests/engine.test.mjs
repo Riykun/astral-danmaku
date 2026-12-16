@@ -116,3 +116,25 @@ test('boss defeat resolver preserves phase, stage-clear, and final-clear branche
   assert.match(resolver, /else\{finish\(true\);return true\}/,
     'the final stage must finish the run instead of entering another stage');
 });
+
+test('live aimed boss pattern appends projectiles to the active enemy bullet array', async () => {
+  const game = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
+  const match = game.match(/function aimed\(n,spread,speed,color\)\{[\s\S]*?\}(?=function activateShield\()/);
+  assert.ok(match, 'aimed boss pattern implementation must be present');
+
+  const enemyBullets = [];
+  const aimed = new Function(
+    'difficulty', 'stage', 'player', 'boss', 'enemyBullets',
+    `${match[0]}; return aimed;`
+  )(1, 1, {x:100,y:300}, {x:100,y:100}, enemyBullets);
+
+  aimed(8, 0.1, 2.5, '#7ee8ff');
+  assert.equal(enemyBullets.length, 8);
+  assert.ok(enemyBullets.every(bullet =>
+    bullet.x === 100 && bullet.y === 100 &&
+    Number.isFinite(bullet.vx) && Number.isFinite(bullet.vy) &&
+    bullet.color === '#7ee8ff'
+  ));
+  assert.ok(enemyBullets.some(bullet => bullet.vx !== 0),
+    'spread shots should fan out around the player direction');
+});
