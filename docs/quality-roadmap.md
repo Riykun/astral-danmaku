@@ -260,3 +260,13 @@ Last reviewed: 2026-11-29
 3. Add behavioral tests for economy persistence/purchase/consume semantics and boss progression if safe seams can be extracted.
 4. Review game-over/retry/finish reward farming and save failure behavior.
 5. Hands-on device testing remains required for multi-touch, all six stages and boss phases, pause/restart/home, responsive layout, FPS and audio.
+
+
+## Run notes (2026-12-17, aimed-pattern coverage and deployment verification)
+- Rechecked GitHub main, live game source, tests, package scripts, roadmap, and Vercel production deployment history.
+- Latest main before this run was `478973d4`. Vercel production deployment `dpl_J5GupmRS7BLV25mhCQTFYxpUVAZb` is READY for that exact commit. Build logs confirm TypeScript check, 9 Node tests (9 pass, 0 fail), Vite production build, deployment completion, and 0 npm audit vulnerabilities. The earlier aimed-projectile fix is included in that deployed source.
+- The previous Vercel attempt for test commit `672d55a` was CANCELED, but a subsequent deployment for roadmap commit `478973d` completed READY and included the same game fix and behavioral test.
+- Strengthened the live `aimed()` function-level test to execute all three difficulty settings at stage 1 and stage 6. It now asserts expected projectile counts, finite velocity components, exact difficulty-scaled speed, correct spawn position/color, and nonzero spread. This tests the actual extracted function, not just a source regex.
+- Test commit: `7a1fc75ddb2d540db6132d99656192b7e607129b`. No local Node test/typecheck/Vite run was available; this new test version still needs the next Vercel build to validate.
+- Source audit confirms the main animation loop clamps each frame delta to 40ms and resets input on blur/visibility loss. Pointer gesture behavior, actual rendering, complete progression, audio and performance remain unverified on physical devices.
+- No gameplay source code changed this run. Gacha still deducts 30 crystals and displays a reward label without persisted inventory or gameplay effect; retain as a product gap until reward semantics can be designed safely.
