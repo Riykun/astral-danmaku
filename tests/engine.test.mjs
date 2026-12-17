@@ -117,24 +117,33 @@ test('boss defeat resolver preserves phase, stage-clear, and final-clear branche
     'the final stage must finish the run instead of entering another stage');
 });
 
-test('live aimed boss pattern appends projectiles to the active enemy bullet array', async () => {
+test('live aimed boss pattern stays valid across all difficulties and stage extremes', async () => {
   const game = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
-  const match = game.match(/function aimed\(n,spread,speed,color\)\{[\s\S]*?\}(?=function activateShield\()/);
+  const match = game.match(/function aimed\\(n,spread,speed,color\\)\\{[\\s\\S]*?\\}(?=function activateShield\\()/);
   assert.ok(match, 'aimed boss pattern implementation must be present');
 
-  const enemyBullets = [];
-  const aimed = new Function(
-    'difficulty', 'stage', 'player', 'boss', 'enemyBullets',
-    `${match[0]}; return aimed;`
-  )(1, 1, {x:100,y:300}, {x:100,y:100}, enemyBullets);
+  for (const difficulty of [0, 1, 2]) {
+    for (const stage of [1, 6]) {
+      const enemyBullets = [];
+      const aimed = new Function(
+        'difficulty', 'stage', 'player', 'boss', 'enemyBullets',
+        `${match[0]}; return aimed;`
+      )(difficulty, stage, {x:100,y:300}, {x:100,y:100}, enemyBullets);
 
-  aimed(8, 0.1, 2.5, '#7ee8ff');
-  assert.equal(enemyBullets.length, 8);
-  assert.ok(enemyBullets.every(bullet =>
-    bullet.x === 100 && bullet.y === 100 &&
-    Number.isFinite(bullet.vx) && Number.isFinite(bullet.vy) &&
-    bullet.color === '#7ee8ff'
-  ));
-  assert.ok(enemyBullets.some(bullet => bullet.vx !== 0),
-    'spread shots should fan out around the player direction');
+      aimed(8, 0.1, 2.5, '#7ee8ff');
+      const countScale = difficulty === 2 ? 1.3 : difficulty === 0 ? 0.85 : 1;
+      const expectedCount = Math.max(3, Math.round((8 + (difficulty === 2 ? stage : 0)) * countScale));
+      const speedScale = difficulty === 2 ? 1.2 : difficulty === 0 ? 0.9 : 1;
+
+      assert.equal(enemyBullets.length, expectedCount, `difficulty ${difficulty}, stage ${stage}`);
+      assert.ok(enemyBullets.every(bullet =>
+        bullet.x === 100 && bullet.y === 100 &&
+        Number.isFinite(bullet.vx) && Number.isFinite(bullet.vy) &&
+        Math.abs(Math.hypot(bullet.vx, bullet.vy) - 2.5 * speedScale) < 1e-10 &&
+        bullet.color === '#7ee8ff'
+      ), 'all projectiles must have finite, correctly scaled velocities');
+      assert.ok(enemyBullets.some(bullet => bullet.vx !== 0),
+        'spread shots should fan out around the player direction');
+    }
+  }
 });
