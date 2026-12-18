@@ -119,7 +119,9 @@ test('boss defeat resolver preserves phase, stage-clear, and final-clear branche
 
 test('live aimed boss pattern stays valid across all difficulties and stage extremes', async () => {
   const game = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
-  const match = game.match(/function aimed\\(n,spread,speed,color\\)\\{[\\s\\S]*?\\}(?=function activateShield\\()/);
+  const start = game.indexOf('function aimed(n,spread,speed,color){');
+  const end = game.indexOf('function activateShield(', start);
+  const match = start >= 0 && end > start ? [game.slice(start, end)] : null;
   assert.ok(match, 'aimed boss pattern implementation must be present');
 
   for (const difficulty of [0, 1, 2]) {
