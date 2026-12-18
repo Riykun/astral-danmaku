@@ -270,3 +270,17 @@ Last reviewed: 2026-11-29
 - Test commit: `7a1fc75ddb2d540db6132d99656192b7e607129b`. No local Node test/typecheck/Vite run was available; this new test version still needs the next Vercel build to validate.
 - Source audit confirms the main animation loop clamps each frame delta to 40ms and resets input on blur/visibility loss. Pointer gesture behavior, actual rendering, complete progression, audio and performance remain unverified on physical devices.
 - No gameplay source code changed this run. Gacha still deducts 30 crystals and displays a reward label without persisted inventory or gameplay effect; retain as a product gap until reward semantics can be designed safely.
+
+
+## Run notes (2026-12-18, repair failed aimed-pattern test build)
+- Inspected latest main and actual Vercel production deployment history. The two deployments for test commit `7a1fc75` and roadmap commit `5df9344` both ended in ERROR; neither replaced the previous READY production deployment at `478973d`.
+- Retrieved both deployment build logs. TypeScript completed, but `node --test` failed before running tests because the aimed-pattern test's regex literal was malformed (unterminated group). The failure was in test code, not the game runtime.
+- Fixed test extraction to use explicit `indexOf` boundaries for `function aimed(...)` and `function activateShield(...)`, avoiding regex escaping fragility. Commit: `94e6e7974618f65d69bc5f96b2bcb18031ff6b29`.
+- This is a test-only correction. The new deployment must still prove the 9 tests pass and Vite build completes before the test gate is considered green. No browser/device gameplay test was run.
+
+## Updated next priorities (2026-12-18)
+1. Verify deployment for `94e6e79`: inspect actual build logs, confirm 9 tests pass, Vite build succeeds, and production alias remains on a READY deployment.
+2. If the aimed test fails behaviorally, correct its extraction/expectations using the exact failure output; do not weaken assertions merely to pass.
+3. Continue audit of other live boss pattern helpers for runtime errors and add focused function-level tests.
+4. Add behavioral economy persistence/purchase/consume tests and investigate retry reward farming.
+5. Hands-on device validation remains required for multi-touch, all six stages/boss phases, pause/restart/home, responsive layout, FPS and audio.
